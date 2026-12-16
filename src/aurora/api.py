@@ -100,19 +100,32 @@ def _pendentes(eventos: list[Any]) -> list[dict[str, Any]]:
 
 
 async def _rodar(request: Request, session_id: str, mensagem: types.Content) -> tuple[str, str | None]:
-    """Executa um turno e devolve somente o texto produzido nesta invocação."""
+    """Executa um turno e devolve somente o texto produzido nesta invocação.
+
+    Um turno que não produz nenhum evento de agente (sem texto, sem tool, sem
+    confirmação) é repetido uma vez: o modelo ocasionalmente devolve uma
+    resposta vazia e o turno não pode "passar" sem ter acontecido nada.
+    """
     runner = request.app.state.runner
     textos: list[str] = []
     invocation_id: str | None = None
-    async for evento in runner.run_async(
-        user_id=USER_ID, session_id=session_id, new_message=mensagem
-    ):
-        if getattr(evento, "invocation_id", None):
-            invocation_id = evento.invocation_id
-        if evento.author != "user" and evento.content:
-            for parte in evento.content.parts or []:
-                if getattr(parte, "text", None) and not getattr(parte, "thought", False):
-                    textos.append(parte.text)
+
+    for tentativa in range(2):
+        produziu_evento = False
+        async for evento in runner.run_async(
+            user_id=USER_ID, session_id=session_id, new_message=mensagem
+        ):
+            if getattr(evento, "invocation_id", None):
+                invocation_id = evento.invocation_id
+            if evento.author != "user" and evento.content:
+                produziu_evento = True
+                for parte in evento.content.parts or []:
+                    if getattr(parte, "text", None) and not getattr(parte, "thought", False):
+                        textos.append(parte.text)
+        if produziu_evento:
+            break
+        logger.warning("turno_vazio session_id=%s tentativa=%s", session_id, tentativa + 1)
+
     return "".join(textos).strip(), invocation_id
 
 
