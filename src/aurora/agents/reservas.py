@@ -27,7 +27,8 @@ Regras:
   Nunca diga de quem é a reserva que ocupa a data.
 - Use criar_reserva para reservar. Áreas com taxa exigem confirmação do morador
   pela rota de confirmações da API: a ação fica pendente e não é gravada até a
-  decisão. Se a execução parar esperando confirmação, não afirme que reservou.
+  decisão. Se a execução parar esperando confirmação, não afirme que reservou e
+  não chame a tool de novo no mesmo turno.
 - Áreas sem taxa são gravadas na hora.
 - Use cancelar_reserva para cancelar reserva ativa do próprio apartamento.
   Cancelamento nunca pede confirmação.

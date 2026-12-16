@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import uuid
 from contextlib import asynccontextmanager
@@ -87,7 +88,15 @@ def _pendentes(eventos: list[Any]) -> list[dict[str, Any]]:
         for resposta in evento.get_function_responses() or []:
             if resposta.name == "adk_request_confirmation":
                 pendentes.pop(resposta.id, None)
-    return list(pendentes.values())
+
+    # O modelo pode pedir a mesma ação duas vezes no mesmo turno. Só a chamada
+    # mais recente é retomável pelo ADK; expor a antiga faria a aprovação não
+    # executar nada. Mantém-se uma pendência por ação + detalhes.
+    ativas: dict[tuple[str, str], dict[str, Any]] = {}
+    for item in pendentes.values():
+        chave = (item["acao"], json.dumps(item["detalhes"], sort_keys=True))
+        ativas[chave] = item
+    return list(ativas.values())
 
 
 async def _rodar(request: Request, session_id: str, mensagem: types.Content) -> tuple[str, str | None]:

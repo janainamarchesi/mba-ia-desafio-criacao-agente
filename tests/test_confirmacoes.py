@@ -141,6 +141,37 @@ async def test_confirmacao_pausa_e_aprova_uma_vez(runner: Runner) -> None:
     assert _pendentes(list(sessao_final.events)) == {}
 
 
+class _EventoFalso:
+    def __init__(self, chamadas=(), respostas=()):
+        self._chamadas = list(chamadas)
+        self._respostas = list(respostas)
+
+    def get_function_calls(self):
+        return self._chamadas
+
+    def get_function_responses(self):
+        return self._respostas
+
+
+def test_pendencia_repetida_expoe_apenas_a_mais_recente() -> None:
+    from aurora.api import _pendentes
+
+    args = {
+        "originalFunctionCall": {
+            "name": "criar_reserva",
+            "args": {"area": "salão de festas", "data": "20/04/2030"},
+        }
+    }
+    primeira = types.FunctionCall(id="a", name="adk_request_confirmation", args=args)
+    segunda = types.FunctionCall(id="b", name="adk_request_confirmation", args=args)
+
+    pendentes = _pendentes([_EventoFalso(chamadas=[primeira, segunda])])
+
+    assert len(pendentes) == 1
+    assert pendentes[0]["id"] == "b"
+    assert pendentes[0]["detalhes"] == {"area": "salao-de-festas", "data": "2030-04-20"}
+
+
 async def test_negacao_nao_grava(runner: Runner) -> None:
     sessao = await runner.session_service.create_session(
         app_name="teste_app", user_id="morador", state={"apartamento": "101"}
