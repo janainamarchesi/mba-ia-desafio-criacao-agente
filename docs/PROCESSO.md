@@ -88,6 +88,8 @@ Para cada achado: severidade, localização e pergunta.
 
 9. **A cota do free tier (15/min) derrubava turnos com 429.** Além do retry do ADK, o projeto passou a limitar as chamadas a 12/min em `src/aurora/agents/modelo.py`. O fluxo ficou mais lento e estável — exatamente o trade-off que o ADR-005 já previa.
 
+10. **A revisão da entrega apontou que o corte do artigo parava só no próximo `Art.`.** O Art. 20 carregava o título "Capítulo IV: Piscina" e a busca completava a lista com artigos de outros capítulos, levando assunto alheio aos eventos. A correção corta o texto também no próximo título `##` e restringe a resposta ao capítulo mais relevante. Verificado ao vivo: a pergunta sobre a piscina devolveu 9h–20h e nenhum trecho de "sinos de vento" ou do Capítulo III.
+
 ---
 
 ## 6. Como navegar
