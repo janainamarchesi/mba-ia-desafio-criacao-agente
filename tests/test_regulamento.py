@@ -21,6 +21,30 @@ def test_nao_devolve_capitulos_alheios() -> None:
         assert "piscina" in alvo or "domingo" in alvo
 
 
+def test_texto_do_artigo_nao_carrega_titulo_de_capitulo() -> None:
+    for artigo in regulamento.artigos():
+        assert "## Capítulo" not in artigo.texto
+        assert "Capítulo IV" not in artigo.texto
+
+
+def test_artigo_20_nao_engole_o_capitulo_da_piscina() -> None:
+    artigo_20 = next(a for a in regulamento.artigos() if a.numero == 20)
+    assert "sinos de vento" in artigo_20.texto.lower()
+    assert "piscina" not in artigo_20.texto.lower()
+
+
+def test_busca_fica_restrita_ao_capitulo_mais_relevante() -> None:
+    resultado = regulamento.buscar("piscina aos domingos")
+    numeros = [a["numero"] for a in resultado["artigos"]]
+    capitulos = {a.capitulo for a in regulamento.artigos() if a.numero in numeros}
+    assert capitulos == {"Capítulo IV: Piscina"}
+
+    ruido = regulamento.buscar("sinos de vento e ruído contínuo")
+    numeros_ruido = [a["numero"] for a in ruido["artigos"]]
+    capitulos_ruido = {a.capitulo for a in regulamento.artigos() if a.numero in numeros_ruido}
+    assert capitulos_ruido == {"Capítulo III: Silêncio e boa convivência"}
+
+
 def test_consulta_sem_termo_util_nao_encontra() -> None:
     assert regulamento.buscar("qual é o horário?") == {"encontrado": False}
 

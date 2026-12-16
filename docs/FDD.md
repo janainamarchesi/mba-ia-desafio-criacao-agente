@@ -237,8 +237,8 @@ especialista_regulamento → consultar_regulamento(consulta)
 
 1. O principal transfere dúvidas normativas ao especialista.
 2. A tool lê `dados/regulamento.md` em memória (carregado uma vez), normaliza a consulta (minúsculas, sem acentos), descarta palavras com menos de 3 letras e palavras vazias (`que`, `para`, `qual`, `horas`).
-3. Pontua cada artigo pelo número de termos distintos presentes no texto; artigos com pontuação 0 são descartados (limiar = 1).
-4. Devolve no máximo 2 artigos, do maior para o menor, cada um truncado em 1.200 caracteres, no formato `{"encontrado": true, "artigos": [{"numero": 22, "texto": "..."}]}`.
+3. Pontua cada artigo pelo número de termos distintos presentes no texto; artigos com pontuação 0 são descartados (limiar = 1). O texto de cada artigo é cortado no próximo `**Art.**` **e** no próximo título `## Capítulo`, para não arrastar o título do capítulo seguinte.
+4. Escolhe o capítulo mais relevante (maior pontuação de artigo; soma como desempate) e devolve no máximo 2 artigos **apenas desse capítulo**, do maior para o menor, cada um truncado em 1.200 caracteres, no formato `{"encontrado": true, "artigos": [{"numero": 22, "texto": "..."}]}`.
 5. Se nenhum artigo pontuar, devolve `{"encontrado": false}`; o modelo pede que o morador especifique o assunto.
 6. Nenhuma instrução de agente contém o regulamento.
 

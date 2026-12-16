@@ -47,6 +47,12 @@ def artigos() -> tuple[Artigo, ...]:
     for indice, marca in enumerate(marcas):
         inicio = marca.end()
         fim = marcas[indice + 1].start() if indice + 1 < len(marcas) else len(texto)
+        # O artigo termina no próximo título de capítulo, mesmo sem novo artigo:
+        # sem isso, o último artigo de um capítulo carrega o título do seguinte.
+        for posicao, _titulo in capitulos:
+            if marca.start() < posicao < fim:
+                fim = posicao
+                break
         capitulo = ""
         for posicao, titulo in capitulos:
             if posicao < marca.start():
@@ -61,17 +67,23 @@ def buscar(consulta: str) -> dict:
     if not termos:
         return {"encontrado": False}
 
-    pontuados: list[tuple[int, Artigo]] = []
+    por_capitulo: dict[str, list[tuple[int, Artigo]]] = {}
     for artigo in artigos():
         alvo = _normalizar(artigo.texto)
         pontos = sum(1 for termo in set(termos) if termo in alvo)
         if pontos:
-            pontuados.append((pontos, artigo))
+            por_capitulo.setdefault(artigo.capitulo, []).append((pontos, artigo))
 
-    if not pontuados:
+    if not por_capitulo:
         return {"encontrado": False}
 
-    pontuados.sort(key=lambda item: (-item[0], item[1].numero))
+    # Só o capítulo mais relevante responde: completar a lista com artigos de
+    # outro capítulo levaria trecho de outro assunto para os eventos da sessão.
+    def relevancia(itens: list[tuple[int, Artigo]]) -> tuple[int, int]:
+        return (max(p for p, _ in itens), sum(p for p, _ in itens))
+
+    capitulo_escolhido = max(por_capitulo, key=lambda chave: relevancia(por_capitulo[chave]))
+    pontuados = sorted(por_capitulo[capitulo_escolhido], key=lambda item: (-item[0], item[1].numero))
     selecionados = pontuados[:MAX_ARTIGOS]
     return {
         "encontrado": True,
