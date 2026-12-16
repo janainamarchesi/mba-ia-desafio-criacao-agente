@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "features": {
+    "F01": {"name": "Fundação: projeto uv, configuração, SQLite, seed e restauração", "priority": 1, "wave": 1, "dependencies": [], "status": "implemented", "cycles": 1, "updated_at": "2026-12-16"},
+    "F02": {"name": "Domínio de reservas e visitantes com exclusividade", "priority": 1, "wave": 2, "dependencies": ["F01"], "status": "implemented", "cycles": 1, "updated_at": "2026-12-16"},
+    "F03": {"name": "Regulamento consultável por artigo", "priority": 1, "wave": 2, "dependencies": ["F01"], "status": "implemented", "cycles": 1, "updated_at": "2026-12-16"},
+    "F04": {"name": "Agentes ADK: principal e três especialistas com tools", "priority": 1, "wave": 3, "dependencies": ["F02", "F03"], "status": "implemented", "cycles": 1, "updated_at": "2026-12-16"},
+    "F05": {"name": "Sessão persistente e Runner resumível", "priority": 1, "wave": 4, "dependencies": ["F01", "F04"], "status": "implemented", "cycles": 1, "updated_at": "2026-12-16"},
+    "F06": {"name": "API HTTP do contrato", "priority": 1, "wave": 5, "dependencies": ["F05"], "status": "implemented", "cycles": 1, "updated_at": "2026-12-16"},
+    "F07": {"name": "Confirmação nativa de cobrança e acesso", "priority": 1, "wave": 6, "dependencies": ["F05", "F06"], "status": "implemented", "cycles": 1, "updated_at": "2026-12-16"},
+    "F08": {"name": "Concorrência de reserva e resposta de conflito", "priority": 1, "wave": 7, "dependencies": ["F02", "F07"], "status": "implemented", "cycles": 1, "updated_at": "2026-12-16"},
+    "F09": {"name": "README do entregável, fluxo do avaliador e verificação final", "priority": 1, "wave": 8, "dependencies": ["F06", "F07", "F08"], "status": "implemented", "cycles": 1, "updated_at": "2026-12-16"}
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "$comment": "Config do Chain of Custody para o pacote de design docs do assistente virtual do Residencial Aurora. Fonte: docs/sources/ENUNCIADO.md (espelho verbatim do challenge_assistente_virtual.docx), com localizadores [§seção] Nome.",
+
+  "docs": {
+    "required": ["docs/PRD.md", "docs/TRACKER.md"],
+    "optional": ["docs/RFC.md", "docs/FDD.md"],
+    "adrDir": "docs/adrs",
+    "adrPattern": "^ADR-\\d{3}-[a-z0-9-]+\\.md$",
+    "adrMin": 5,
+    "adrMax": 8,
+    "adrRequiredSections": ["Status", "Contexto", "Decis", "Alternativas Consideradas", "Consequ"],
+    "readme": "docs/PROCESSO.md",
+    "sections": {
+      "outOfScope": "Fora de escopo",
+      "openQuestions": "Quest[oõ]es em aberto",
+      "observability": "Observabilidade",
+      "integration": "Integra"
+    },
+    "markers": {
+      "scopeCategories": "descartad[oa]s?|adiad[oa]s?|em aberto",
+      "risk": "Probabilidade|Likelihood",
+      "tradeoff": "Trade-off|Tradeoff",
+      "request": "Request|Entrada",
+      "response": "Response|Sa[ií]da",
+      "obsLogs": "log",
+      "obsMetrics": "m[eé]trica",
+      "obsTracing": "tracing|rastreamento|trace"
+    }
+  },
+
+  "source": {
+    "file": "docs/sources/ENUNCIADO.md",
+    "locatorPattern": "^\\[(§[^\\]]+)\\]\\s+(.+)$",
+    "locatorFormat": "[§seção] Nome"
+  },
+
+  "tracker": {
+    "header": "| ID | Documento | Tipo | Conteúdo (resumo) | Fonte | Localização |",
+    "allowedSources": ["ENUNCIADO", "CODIGO"],
+    "codeSourceLabel": "CODIGO",
+    "minCodeRows": 5,
+    "minTranscriptPct": 90,
+    "locatorPattern": "\\[(§[^\\]]+)\\]\\s*([^;()\\n]+)"
+  },
+
+  "code": {
+    "pathPatterns": [
+      "src/[A-Za-z0-9_/.-]+\\.py",
+      "tests/[A-Za-z0-9_/.-]+\\.py",
+      "scripts/[A-Za-z0-9_/.-]+\\.(py|mjs|sh)",
+      "dados/[A-Za-z0-9_/.-]+\\.(json|md)"
+    ],
+    "newPathAllowlist": [
+      "src/aurora/__init__.py",
+      "src/aurora/config.py",
+      "src/aurora/api.py",
+      "src/aurora/runner.py",
+      "src/aurora/restore.py",
+      "src/aurora/domain/__init__.py",
+      "src/aurora/domain/db.py",
+      "src/aurora/domain/reservas.py",
+      "src/aurora/domain/visitantes.py",
+      "src/aurora/domain/regulamento.py",
+      "src/aurora/domain/codigos.py",
+      "src/aurora/agents/__init__.py",
+      "src/aurora/agents/root.py",
+      "src/aurora/agents/reservas.py",
+      "src/aurora/agents/visitantes.py",
+      "src/aurora/agents/regulamento.py",
+      "src/aurora/agents/tools.py",
+      "tests/test_api_contrato.py",
+      "tests/test_confirmacoes.py",
+      "tests/test_isolamento_apartamento.py",
+      "tests/test_regulamento.py",
+      "tests/test_concorrencia.py",
+      "tests/test_persistencia.py",
+      "scripts/fluxo_avaliador.py"
+    ]
+  },
+
+  "minimums": {
+    "prd": { "functionalRequirements": 8, "outOfScope": 2, "risks": 2 },
+    "rfc": { "alternatives": 2, "openQuestions": 2, "adrLinks": 2 },
+    "fdd": { "requestExamples": 4, "responseExamples": 4, "errorPrefix": "AURORA_" },
+    "readme": { "codeBlocks": 2 }
+  },
+
+  "origin": {
+    "column": null,
+    "sourceValue": "SOURCE",
+    "derivedValue": "DERIVED"
+  },
+
+  "immutable": {
+    "allowOnly": [
+      "docs/",
+      "specs/",
+      "src/",
+      "tests/",
+      "scripts/",
+      "README.md",
+      "pyproject.toml",
+      "uv.lock",
+      ".env.example",
+      ".gitignore",
+      "config.json"
+    ],
+    "baseRef": "be87e1d09ac5b49b26336ef8f7328adafd136971",
+    "gitBinary": "C:\\Users\\janai\\AppData\\Local\\GitHubDesktop\\app-3.6.10\\resources\\app\\git\\cmd\\git.exe"
+  }
+}

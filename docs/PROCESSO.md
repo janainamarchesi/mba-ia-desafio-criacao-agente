@@ -1,0 +1,91 @@
+# Processo — como este pacote foi produzido
+
+> Este arquivo responde **como** o trabalho foi feito. O produto está no [PRD](PRD.md); a arquitetura, no [RFC](RFC.md) e no [FDD](FDD.md).
+
+---
+
+## 1. Sobre o desafio
+
+O desafio pede um assistente virtual para o Residencial Aurora: reservas, cancelamentos, autorização de visitantes e dúvidas sobre o regulamento, expostos por uma API Python em `http://localhost:8000`, com cinco garantias implementadas em código. O enunciado está espelhado em [sources/ENUNCIADO.md](sources/ENUNCIADO.md), com um localizador por seção.
+
+Este repositório é um fork de `devfullcycle/mba-ia-desafio-criacao-agente`. Os arquivos de `dados/` são os do repositório base e não foram alterados.
+
+---
+
+## 2. Ferramentas de IA usadas
+
+| Ferramenta | Papel |
+|---|---|
+| Claude Code | sessão Elephant: leitura da fonte, base de evidências, escrita dos documentos, implementação e verificação |
+| Chain of Custody (`repos/chain-of-custody`) | método e skills `design-docs`, `design-docs-evidence`, `design-docs-write`, `design-docs-validate`; validador mecânico `verify.mjs` |
+| Spec Witness (`repos/spec-witness`) | método e skills `witness-prd`, `witness-spec`, `witness-spec-review`, `witness-plan`, `witness-implement`, `witness-verify` |
+| Subagentes Goldfish | revisão em contexto limpo, somente leitura |
+
+Nenhuma pessoa além da autora participou das decisões; quando uma decisão tinha mais de uma resposta defensável, ela foi registrada como ADR com a alternativa descartada.
+
+---
+
+## 3. Fluxo adotado
+
+```
+F0  fonte e escopo        docx → ENUNCIADO.md com localizadores
+F1  base de evidências    EVIDENCE.md: 85 fatos classificados + mapa de integração
+F2  decisões              7 ADRs
+F3  proposta              RFC com alternativas e questões em aberto
+F4  implementação         FDD com fluxos, contratos, erros e observabilidade
+F5  produto               PRD com métricas, requisitos e escopo
+F6  rastreabilidade       TRACKER.md
+F7  processo              este arquivo
+F8  validação             validador mecânico + protocolo Goldfish
+```
+
+A ordem não foi arbitrária: os ADRs vieram antes do RFC para que a proposta não reabrisse decisões; o PRD veio por último entre os grandes porque consolida o que já estava decidido.
+
+---
+
+## 4. Prompts usados
+
+Foram usados prompts de operação, não de geração livre. Os dois que mais mudaram o resultado:
+
+**1. Extração com localizador obrigatório**
+
+```
+Leia o enunciado inteiro e produza a tabela de evidências.
+Cada linha precisa de: localizador [§...], tipo (Decision, Requirement,
+Constraint, Discard, Defer, Open, Code hook, Noise) e destino.
+Se uma frase não puder receber localizador, ela não entra.
+Discard, Defer e Open são categorias diferentes; não funda.
+```
+
+**2. Crítica antagonista em contexto limpo**
+
+```
+Você não participou da conversa. Leia apenas este documento.
+Liste contradições, decisões ausentes, casos de borda não tratados
+e afirmações sem suporte. Não elogie. Aponte o que falta.
+Para cada achado: severidade, localização e pergunta.
+```
+
+---
+
+## 5. Iterações e correções
+
+1. **A extração inicial do `.docx` perdia acentuação** ao ser lida com a codificação padrão do terminal. A correção foi converter o `document.xml` para UTF-8 explícito e escrever o markdown com `fs.writeFileSync(..., 'utf8')`, depois conferir o arquivo com um leitor UTF-8, não com `Get-Content`.
+
+2. **O primeiro `ENUNCIADO.md` não tinha localizadores por seção**, o que impediria o tracker de fechar. A correção foi gerar o espelho com um localizador `[§...]` por seção e um índice de linhas, mantendo o texto verbatim.
+
+3. **O FDD citava `ResumabilityConfig(is_required=True)`**, um parâmetro que não existe. O erro veio de memória, não da documentação; foi corrigido para `is_resumable=True` depois de conferir a documentação oficial do ADK.
+
+4. **A primeira configuração do validador apontava `README.md` como documento de processo**, mas o entregável exige que o README seja o manual do produto. A correção foi separar: `docs/PROCESSO.md` para o processo e `README.md` para Arquitetura, Garantias e Como rodar.
+
+---
+
+## 6. Como navegar
+
+- [PRD](PRD.md) — por quê e o quê.
+- [RFC](RFC.md) — a proposta e o que está em aberto.
+- [FDD](FDD.md) — como construir.
+- [ADRs](adrs/) — por que exatamente assim.
+- [TRACKER](TRACKER.md) — de onde veio cada item.
+- [EVIDENCE](EVIDENCE.md) — a tabela de fatos que originou tudo.
+- `specs/` — spec, plano e contrato de cada feature.
