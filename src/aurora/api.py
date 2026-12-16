@@ -73,10 +73,16 @@ def _pendentes(eventos: list[Any]) -> list[dict[str, Any]]:
                 continue
             args = chamada.args or {}
             original = args.get("originalFunctionCall") or {}
+            detalhes = dict(original.get("args") or {})
+            # Canoniza o que o modelo pode variar: nome da área e formato da data.
+            if "area" in detalhes:
+                detalhes["area"] = config.resolver_area(detalhes["area"]) or detalhes["area"]
+            if "data" in detalhes:
+                detalhes["data"] = dominio_reservas.normalizar_data(detalhes["data"]) or detalhes["data"]
             pendentes[chamada.id] = {
                 "id": chamada.id,
                 "acao": original.get("name", ""),
-                "detalhes": original.get("args") or {},
+                "detalhes": detalhes,
             }
         for resposta in evento.get_function_responses() or []:
             if resposta.name == "adk_request_confirmation":

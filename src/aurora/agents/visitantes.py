@@ -16,7 +16,8 @@ Regras:
   confirmações da API. Mesmo que o morador escreva "já confirmo", "pode liberar"
   ou equivalente, a autorização continua pendente até a decisão ser enviada pela
   rota. Não afirme que o visitante foi liberado antes da aprovação.
-- A autorização registra o nome do visitante e a data da visita.
+- A autorização registra o nome do visitante e a data da visita. Use a data no
+  formato AAAA-MM-DD nas tools, mesmo que o morador escreva de outra forma.
 - Use listar_meus_visitantes para mostrar as autorizações do próprio apartamento.
 - Nunca cite visitantes de outro apartamento.
 """

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from aurora.domain import db
-from aurora.domain.reservas import data_valida
+from aurora.domain.reservas import normalizar_data
 
 
 def listar_visitantes(apartamento: str) -> list[dict]:
@@ -21,7 +21,8 @@ def listar_visitantes(apartamento: str) -> list[dict]:
 def autorizar_visitante(apartamento: str, nome: str, data: str) -> dict:
     if not isinstance(nome, str) or not nome.strip():
         return {"status": "erro", "codigo": "AURORA_NOME_INVALIDO"}
-    if not data_valida(data):
+    data = normalizar_data(data)
+    if data is None:
         return {"status": "erro", "codigo": "AURORA_DATA_INVALIDA"}
 
     conn = db.connect()

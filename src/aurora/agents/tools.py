@@ -34,10 +34,11 @@ def verificar_disponibilidade(area: str, data: str, tool_context: ToolContext) -
     area_id = config.resolver_area(area)
     if area_id is None:
         return {"status": "erro", "codigo": "AURORA_AREA_INVALIDA"}
-    if not dominio_reservas.data_valida(data):
+    data_iso = dominio_reservas.normalizar_data(data)
+    if data_iso is None:
         return {"status": "erro", "codigo": "AURORA_DATA_INVALIDA"}
-    livre = dominio_reservas.disponivel(area_id, data)
-    return {"status": "livre" if livre else "ocupada", "area": area_id, "data": data}
+    livre = dominio_reservas.disponivel(area_id, data_iso)
+    return {"status": "livre" if livre else "ocupada", "area": area_id, "data": data_iso}
 
 
 def criar_reserva(area: str, data: str, tool_context: ToolContext) -> dict:

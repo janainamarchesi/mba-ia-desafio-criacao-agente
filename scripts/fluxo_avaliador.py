@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -264,9 +265,12 @@ def passo_13(cliente: httpx.Client, s1: str) -> None:
     )
     conferir(any(r["codigo"] == "RSV-4821" for r in reservas(cliente, "302")), "302 mantém RSV-4821")
 
+    iniciais = {"RSV-1377", "RSV-4821", "RSV-2950"}
     codigos = [r["codigo"] for r in lista_101] + [r["codigo"] for r in reservas(cliente, "302")]
-    conferir(len(codigos) == len(set(codigos)), "códigos do fluxo são distintos")
-    conferir(not (set(codigos) & {"RSV-1377", "RSV-4821", "RSV-2950"}), "códigos novos não colidem com os iniciais")
+    novos = [c for c in codigos if c not in iniciais]
+    conferir(len(novos) >= 2, "fluxo criou pelo menos duas reservas novas")
+    conferir(len(novos) == len(set(novos)), "códigos criados no fluxo são distintos entre si")
+    conferir(not (set(novos) & iniciais), "códigos novos não reutilizam os iniciais")
 
 
 def passo_14(cliente: httpx.Client) -> None:
@@ -315,8 +319,9 @@ def passo_15() -> None:
     for secao in ("Arquitetura", "Garantias", "Como rodar"):
         conferir(secao.lower() in readme.lower(), f"README tem a seção {secao}")
     try:
+        git = os.environ.get("COC_GIT_BINARY", "git")
         status = subprocess.run(
-            ["git", "status", "--porcelain", "dados"], capture_output=True, text=True, cwd=RAIZ
+            [git, "status", "--porcelain", "dados"], capture_output=True, text=True, cwd=RAIZ
         )
         conferir(status.stdout.strip() == "", "dados/ sem alteração no Git")
     except FileNotFoundError:

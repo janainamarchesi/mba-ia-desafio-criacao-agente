@@ -63,9 +63,18 @@ def test_nome_humano_da_area_vira_id() -> None:
     assert config.resolver_area("piscina") is None
 
 
+def test_data_brasileira_normaliza_para_iso() -> None:
+    assert reservas.normalizar_data("20/04/2030") == "2030-04-20"
+    assert reservas.normalizar_data("2030-04-20") == "2030-04-20"
+    assert reservas.normalizar_data("20-04-2030") == "2030-04-20"
+    assert reservas.normalizar_data("31/02/2030") is None
+    resultado = reservas.criar_reserva("101", "quadra", "06/04/2030")
+    assert resultado["status"] == "reservada" and resultado["data"] == "2030-04-06"
+
+
 def test_area_e_data_invalidas() -> None:
     assert reservas.criar_reserva("101", "piscina", "2030-04-20")["codigo"] == "AURORA_AREA_INVALIDA"
-    assert reservas.criar_reserva("101", "quadra", "20/04/2030")["codigo"] == "AURORA_DATA_INVALIDA"
+    assert reservas.criar_reserva("101", "quadra", "31/02/2030")["codigo"] == "AURORA_DATA_INVALIDA"
 
 
 def test_disponibilidade_nao_revela_dono() -> None:

@@ -2,26 +2,32 @@
 
 from __future__ import annotations
 
-import re
 import secrets
 import sqlite3
-from datetime import date
+from datetime import date, datetime
 
 from aurora import config
 from aurora.domain import db
 
-DATA_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 MAX_TENTATIVAS_CODIGO = 10
+FORMATOS_DATA = ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y")
+
+
+def normalizar_data(valor: str | None) -> str | None:
+    """Aceita AAAA-MM-DD e formatos usuais (DD/MM/AAAA) e devolve ISO."""
+    if not isinstance(valor, str):
+        return None
+    texto = valor.strip()
+    for formato in FORMATOS_DATA:
+        try:
+            return datetime.strptime(texto, formato).date().isoformat()
+        except ValueError:
+            continue
+    return None
 
 
 def data_valida(valor: str) -> bool:
-    if not isinstance(valor, str) or not DATA_RE.match(valor):
-        return False
-    try:
-        date.fromisoformat(valor)
-        return True
-    except ValueError:
-        return False
+    return normalizar_data(valor) is not None
 
 
 def gerar_codigo() -> str:
@@ -61,7 +67,8 @@ def _erro(codigo: str) -> dict:
 def criar_reserva(apartamento: str, area: str, data: str) -> dict:
     if area not in config.areas():
         return _erro("AURORA_AREA_INVALIDA")
-    if not data_valida(data):
+    data = normalizar_data(data)
+    if data is None:
         return _erro("AURORA_DATA_INVALIDA")
 
     taxa = config.taxa_da_area(area)
@@ -116,7 +123,8 @@ def criar_reserva(apartamento: str, area: str, data: str) -> dict:
 def cancelar_reserva(apartamento: str, area: str, data: str) -> dict:
     if area not in config.areas():
         return _erro("AURORA_AREA_INVALIDA")
-    if not data_valida(data):
+    data = normalizar_data(data)
+    if data is None:
         return _erro("AURORA_DATA_INVALIDA")
 
     conn = db.connect()
