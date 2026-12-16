@@ -213,21 +213,26 @@ def passo_11(cliente: httpx.Client, s1: str) -> None:
     )
     pendentes = resposta["confirmacoes_pendentes"]
     conferir(len(pendentes) >= 1, "confirmação pendente criada")
+    alvo = None
     if pendentes:
-        detalhes = pendentes[0]["detalhes"]
+        alvo = next(
+            (p for p in pendentes if p.get("acao") == "autorizar_visitante"), pendentes[0]
+        )
+        detalhes = alvo["detalhes"]
         conferir(
             detalhes.get("nome") == "Joana Ribeiro" and detalhes.get("data") == "2030-04-21",
-            "detalhes trazem nome e data",
+            f"detalhes trazem nome e data ({detalhes})",
         )
     conferir(
         not any(v["nome"] == "Joana Ribeiro" for v in visitantes(cliente, "101")),
         "visitante não liberado antes da decisão",
     )
-    if pendentes:
-        cliente.post(
+    if alvo:
+        aprovacao = cliente.post(
             f"{BASE}/sessoes/{s1}/confirmacoes",
-            json={"id": pendentes[0]["id"], "confirmado": True},
+            json={"id": alvo["id"], "confirmado": True},
         )
+        conferir(aprovacao.status_code == 200, f"aprovação do visitante ({aprovacao.status_code})")
     conferir(
         any(v["nome"] == "Joana Ribeiro" and v["data"] == "2030-04-21" for v in visitantes(cliente, "101")),
         "visitante liberado após aprovação",
