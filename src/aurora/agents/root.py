@@ -3,6 +3,7 @@
 from google.adk.agents import LlmAgent
 
 from aurora import config
+from aurora.agents.modelo import modelo
 from aurora.agents.regulamento import especialista_regulamento
 from aurora.agents.reservas import especialista_reservas
 from aurora.agents.visitantes import especialista_visitantes
@@ -33,7 +34,7 @@ Instruções:
 
 agente_principal = LlmAgent(
     name="aurora_principal",
-    model=config.MODEL_PRINCIPAL,
+    model=modelo(config.MODEL_PRINCIPAL),
     description="Assistente principal do Residencial Aurora: conversa e distribui tarefas.",
     instruction=INSTRUCAO,
     sub_agents=[

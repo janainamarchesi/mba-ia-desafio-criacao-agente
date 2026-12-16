@@ -4,6 +4,7 @@ from google.adk.agents import LlmAgent
 from google.adk.tools import FunctionTool
 
 from aurora import config
+from aurora.agents.modelo import modelo
 from aurora.agents.tools import autorizar_visitante, listar_meus_visitantes
 
 INSTRUCAO = """Você é o especialista de visitantes do Residencial Aurora.
@@ -22,7 +23,7 @@ Regras:
 
 especialista_visitantes = LlmAgent(
     name="especialista_visitantes",
-    model=config.MODEL_VISITANTES,
+    model=modelo(config.MODEL_VISITANTES),
     description="Autoriza visitantes e lista as autorizações do morador da sessão.",
     instruction=INSTRUCAO,
     tools=[

@@ -4,6 +4,7 @@ from google.adk.agents import LlmAgent
 from google.adk.tools import FunctionTool
 
 from aurora import config
+from aurora.agents.modelo import modelo
 from aurora.agents.tools import consultar_regulamento
 
 INSTRUCAO = """Você é o especialista no Regulamento Interno do Residencial Aurora.
@@ -21,7 +22,7 @@ Regras:
 
 especialista_regulamento = LlmAgent(
     name="especialista_regulamento",
-    model=config.MODEL_REGULAMENTO,
+    model=modelo(config.MODEL_REGULAMENTO),
     description="Responde dúvidas sobre o regulamento interno consultando os artigos.",
     instruction=INSTRUCAO,
     tools=[FunctionTool(consultar_regulamento)],

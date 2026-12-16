@@ -31,12 +31,13 @@ def verificar_disponibilidade(area: str, data: str, tool_context: ToolContext) -
 
     Não revela código nem apartamento de quem ocupa.
     """
-    if area not in config.areas():
+    area_id = config.resolver_area(area)
+    if area_id is None:
         return {"status": "erro", "codigo": "AURORA_AREA_INVALIDA"}
     if not dominio_reservas.data_valida(data):
         return {"status": "erro", "codigo": "AURORA_DATA_INVALIDA"}
-    livre = dominio_reservas.disponivel(area, data)
-    return {"status": "livre" if livre else "ocupada", "area": area, "data": data}
+    livre = dominio_reservas.disponivel(area_id, data)
+    return {"status": "livre" if livre else "ocupada", "area": area_id, "data": data}
 
 
 def criar_reserva(area: str, data: str, tool_context: ToolContext) -> dict:
@@ -44,7 +45,10 @@ def criar_reserva(area: str, data: str, tool_context: ToolContext) -> dict:
     apartamento = _apartamento(tool_context)
     if not apartamento:
         return _sem_sessao()
-    return dominio_reservas.criar_reserva(apartamento, area, data)
+    area_id = config.resolver_area(area)
+    if area_id is None:
+        return {"status": "erro", "codigo": "AURORA_AREA_INVALIDA"}
+    return dominio_reservas.criar_reserva(apartamento, area_id, data)
 
 
 def cancelar_reserva(area: str, data: str, tool_context: ToolContext) -> dict:
@@ -52,7 +56,10 @@ def cancelar_reserva(area: str, data: str, tool_context: ToolContext) -> dict:
     apartamento = _apartamento(tool_context)
     if not apartamento:
         return _sem_sessao()
-    return dominio_reservas.cancelar_reserva(apartamento, area, data)
+    area_id = config.resolver_area(area)
+    if area_id is None:
+        return {"status": "erro", "codigo": "AURORA_AREA_INVALIDA"}
+    return dominio_reservas.cancelar_reserva(apartamento, area_id, data)
 
 
 def listar_meus_visitantes(tool_context: ToolContext) -> dict:
@@ -78,7 +85,7 @@ def consultar_regulamento(consulta: str) -> dict:
 
 def _cobranca_requer_confirmacao(area: str = "", **_: Any) -> bool:
     """Confirmação só quando a área tem taxa maior que zero."""
-    registro = config.areas().get(area)
-    if registro is None:
+    area_id = config.resolver_area(area)
+    if area_id is None:
         return False
-    return float(registro["taxa"]) > 0
+    return float(config.areas()[area_id]["taxa"]) > 0

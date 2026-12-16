@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import unicodedata
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -59,3 +61,27 @@ def apartamento_existe(numero: str) -> bool:
 
 def taxa_da_area(area: str) -> float:
     return float(areas()[area]["taxa"])
+
+
+def _normalizar_texto(valor: str) -> str:
+    sem_acento = "".join(
+        c for c in unicodedata.normalize("NFD", str(valor).lower()) if unicodedata.category(c) != "Mn"
+    )
+    return re.sub(r"[\s_-]+", " ", sem_acento).strip()
+
+
+def resolver_area(valor: str | None) -> str | None:
+    """Converte id ou nome humano ('salão de festas', 'quadra') para o id da área."""
+    if not valor:
+        return None
+    chave = _normalizar_texto(valor)
+    parciais: list[str] = []
+    for area_id, registro in areas().items():
+        nomes = {_normalizar_texto(area_id), _normalizar_texto(registro["nome"])}
+        if chave in nomes:
+            return area_id
+        if any(nome.startswith(chave) or chave.startswith(nome) for nome in nomes):
+            parciais.append(area_id)
+    if len(set(parciais)) == 1:
+        return parciais[0]
+    return None

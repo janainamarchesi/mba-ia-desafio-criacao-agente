@@ -53,6 +53,16 @@ def test_cancelar_reserva_alheia_nao_muda_nada() -> None:
     ]
 
 
+def test_nome_humano_da_area_vira_id() -> None:
+    assert config.resolver_area("salão de festas") == "salao-de-festas"
+    assert config.resolver_area("Salão de Festas") == "salao-de-festas"
+    assert config.resolver_area("salao_festas") is None
+    assert config.resolver_area("quadra") == "quadra"
+    assert config.resolver_area("Quadra poliesportiva") == "quadra"
+    assert config.resolver_area("churrasqueira") == "churrasqueira"
+    assert config.resolver_area("piscina") is None
+
+
 def test_area_e_data_invalidas() -> None:
     assert reservas.criar_reserva("101", "piscina", "2030-04-20")["codigo"] == "AURORA_AREA_INVALIDA"
     assert reservas.criar_reserva("101", "quadra", "20/04/2030")["codigo"] == "AURORA_DATA_INVALIDA"

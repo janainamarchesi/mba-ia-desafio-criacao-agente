@@ -63,6 +63,7 @@
       "src/aurora/domain/regulamento.py",
       "src/aurora/domain/codigos.py",
       "src/aurora/agents/__init__.py",
+      "src/aurora/agents/modelo.py",
       "src/aurora/agents/root.py",
       "src/aurora/agents/reservas.py",
       "src/aurora/agents/visitantes.py",

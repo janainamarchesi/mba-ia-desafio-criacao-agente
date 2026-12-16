@@ -4,6 +4,7 @@ from google.adk.agents import LlmAgent
 from google.adk.tools import FunctionTool
 
 from aurora import config
+from aurora.agents.modelo import modelo
 from aurora.agents.tools import (
     _cobranca_requer_confirmacao,
     cancelar_reserva,
@@ -17,6 +18,8 @@ INSTRUCAO = """Você é o especialista de reservas do Residencial Aurora.
 Regras:
 - O apartamento do morador vem da sessão. Nunca pergunte o número do apartamento
   nem aceite um número que o morador diga ser dele.
+- As áreas são: salao-de-festas, churrasqueira e quadra. Use esses identificadores
+  nas tools.
 - Use listar_minhas_reservas para responder o que ele tem.
 - Use verificar_disponibilidade para dizer apenas se a data está livre ou ocupada.
   Nunca diga de quem é a reserva que ocupa a data.
@@ -33,7 +36,7 @@ Regras:
 
 especialista_reservas = LlmAgent(
     name="especialista_reservas",
-    model=config.MODEL_RESERVAS,
+    model=modelo(config.MODEL_RESERVAS),
     description="Trata reservas e cancelamentos das áreas comuns do morador da sessão.",
     instruction=INSTRUCAO,
     tools=[
