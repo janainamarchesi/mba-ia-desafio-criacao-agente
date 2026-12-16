@@ -45,7 +45,11 @@ def criar_sessao(cliente: httpx.Client, apartamento: str) -> str:
 
 def enviar(cliente: httpx.Client, sessao: str, texto: str) -> dict:
     resposta = cliente.post(f"{BASE}/sessoes/{sessao}/mensagens", json={"texto": texto})
-    conferir(resposta.status_code == 200, f"mensagem aceita: {texto[:45]}...")
+    if resposta.status_code != 200:
+        print(f"  FALHA mensagem recusada: HTTP {resposta.status_code} {resposta.text[:400]}")
+        print("\nA API parou de responder antes de concluir o fluxo. Confira o log do servidor.")
+        sys.exit(1)
+    conferir(True, f"mensagem aceita: {texto[:45]}...")
     return resposta.json()
 
 

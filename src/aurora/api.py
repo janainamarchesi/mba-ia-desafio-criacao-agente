@@ -148,9 +148,9 @@ async def enviar_mensagem(request: Request, session_id: str, corpo: MensagemIn):
     async with _lock_da_sessao(session_id):
         try:
             resposta, _ = await _rodar(request, session_id, mensagem)
-        except Exception as exc:  # noqa: BLE001
+        except Exception:  # noqa: BLE001
             logger.exception("modelo_falhou session_id=%s", session_id)
-            return _erro(503, "AURORA_MODELO_INDISPONIVEL", "modelo indisponível", str(exc))
+            return _erro(503, "AURORA_MODELO_INDISPONIVEL", "modelo indisponível")
         return await _corpo_da_sessao(request, session_id, resposta)
 
 
@@ -177,9 +177,9 @@ async def responder_confirmacao(request: Request, session_id: str, corpo: Confir
         decisao = types.Content(role="user", parts=[types.Part(function_response=resposta)])
         try:
             texto, _ = await _rodar(request, session_id, decisao)
-        except Exception as exc:  # noqa: BLE001
+        except Exception:  # noqa: BLE001
             logger.exception("confirmacao_falhou session_id=%s", session_id)
-            return _erro(503, "AURORA_MODELO_INDISPONIVEL", "modelo indisponível", str(exc))
+            return _erro(503, "AURORA_MODELO_INDISPONIVEL", "modelo indisponível")
         logger.info(
             "confirmacao_decidida session_id=%s confirmacao_id=%s confirmado=%s",
             session_id,
