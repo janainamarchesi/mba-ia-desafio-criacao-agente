@@ -84,18 +84,8 @@ def _pendentes(eventos: list[Any]) -> list[dict[str, Any]]:
     return list(pendentes.values())
 
 
-def _texto_das_respostas(eventos: list[Any]) -> str:
-    partes: list[str] = []
-    for evento in eventos:
-        if evento.author == "user" or not evento.content:
-            continue
-        for parte in evento.content.parts or []:
-            if getattr(parte, "text", None) and not getattr(parte, "thought", False):
-                partes.append(parte.text)
-    return "".join(partes).strip()
-
-
 async def _rodar(request: Request, session_id: str, mensagem: types.Content) -> tuple[str, str | None]:
+    """Executa um turno e devolve somente o texto produzido nesta invocação."""
     runner = request.app.state.runner
     textos: list[str] = []
     invocation_id: str | None = None
@@ -111,11 +101,11 @@ async def _rodar(request: Request, session_id: str, mensagem: types.Content) -> 
     return "".join(textos).strip(), invocation_id
 
 
-async def _corpo_da_sessao(request: Request, session_id: str) -> dict[str, Any]:
+async def _corpo_da_sessao(request: Request, session_id: str, resposta: str) -> dict[str, Any]:
     sessao = await _sessao(request, session_id)
     eventos = list(sessao.events) if sessao else []
     return {
-        "resposta": _texto_das_respostas(eventos),
+        "resposta": resposta,
         "confirmacoes_pendentes": _pendentes(eventos),
     }
 
@@ -157,11 +147,11 @@ async def enviar_mensagem(request: Request, session_id: str, corpo: MensagemIn):
     mensagem = types.Content(role="user", parts=[types.Part(text=corpo.texto)])
     async with _lock_da_sessao(session_id):
         try:
-            await _rodar(request, session_id, mensagem)
+            resposta, _ = await _rodar(request, session_id, mensagem)
         except Exception as exc:  # noqa: BLE001
             logger.exception("modelo_falhou session_id=%s", session_id)
             return _erro(503, "AURORA_MODELO_INDISPONIVEL", "modelo indisponível", str(exc))
-        return await _corpo_da_sessao(request, session_id)
+        return await _corpo_da_sessao(request, session_id, resposta)
 
 
 @app.post("/sessoes/{session_id}/confirmacoes")
@@ -186,7 +176,7 @@ async def responder_confirmacao(request: Request, session_id: str, corpo: Confir
         )
         decisao = types.Content(role="user", parts=[types.Part(function_response=resposta)])
         try:
-            await _rodar(request, session_id, decisao)
+            texto, _ = await _rodar(request, session_id, decisao)
         except Exception as exc:  # noqa: BLE001
             logger.exception("confirmacao_falhou session_id=%s", session_id)
             return _erro(503, "AURORA_MODELO_INDISPONIVEL", "modelo indisponível", str(exc))
@@ -196,7 +186,7 @@ async def responder_confirmacao(request: Request, session_id: str, corpo: Confir
             corpo.id,
             corpo.confirmado,
         )
-        return await _corpo_da_sessao(request, session_id)
+        return await _corpo_da_sessao(request, session_id, texto)
 
 
 @app.get("/sessoes/{session_id}/eventos")
