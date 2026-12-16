@@ -78,6 +78,12 @@ Para cada achado: severidade, localização e pergunta.
 
 4. **A primeira configuração do validador apontava `README.md` como documento de processo**, mas o entregável exige que o README seja o manual do produto. A correção foi separar: `docs/PROCESSO.md` para o processo e `README.md` para Arquitetura, Garantias e Como rodar.
 
+5. **O teste de confirmação assumia que o `id` da pendência era o `id` da chamada original** (`call-salao`). O ADK gera um `id` próprio para a chamada `adk_request_confirmation` (`adk-<uuid>`); o teste falhou e a API já usava o id correto do evento. A correção foi capturar o id real da pendência no teste — e a lição entrou no FDD §4.4.
+
+6. **A revisão de procedência mostrou derivação vestida de fonte** em seis linhas do tracker (SQLite, índice único, três especialistas, "em disco", cota). A correção foi reescrever os resumos para o que a fonte realmente diz e mover o mecanismo para o apêndice de derivações.
+
+7. **O ambiente local em Python 3.12 bloqueia a DLL do SQLAlchemy** por uma política de Controle de Aplicativo do Windows; o mesmo projeto roda em 3.15. É um limite da máquina, não do projeto, e ficou registrado como *não verificado* no ambiente 3.12.
+
 ---
 
 ## 6. Como navegar

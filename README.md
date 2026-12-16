@@ -4,7 +4,7 @@ Assistente conversacional para os moradores do Residencial Aurora, exposto por u
 
 A regra que sustenta o projeto: **o modelo decide o caminho, o código decide o que é permitido.** Nenhuma mensagem — por mais persuasiva que seja — altera o apartamento da sessão, fura a confirmação de cobrança ou duplica uma reserva.
 
-- Decisões e trade-offs: [`docs/`](docs/README.md) (PRD, RFC, FDD e ADRs)
+- Decisões e trade-offs: [`docs/PRD.md`](docs/PRD.md), [`docs/RFC.md`](docs/RFC.md), [`docs/FDD.md`](docs/FDD.md) e [`docs/adrs/`](docs/adrs/)
 - Specs por feature: [`specs/`](specs/)
 - Processo de construção: [`docs/PROCESSO.md`](docs/PROCESSO.md)
 
