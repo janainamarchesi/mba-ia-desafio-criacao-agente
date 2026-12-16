@@ -53,6 +53,8 @@ uv run python -m aurora.api
 
 A API responde em `http://localhost:8000`. Para parar, `Ctrl+C`. Subir de novo **sem** rodar a restauração preserva sessões e dados.
 
+> **Cota:** no free tier do AI Studio (15 requisições/minuto), o projeto limita as chamadas a 12/min em `src/aurora/agents/modelo.py` e faz retry em 429/5xx. O fluxo fica mais lento e não falha por cota.
+
 **5. Testes e fluxo do avaliador**
 
 ```bash

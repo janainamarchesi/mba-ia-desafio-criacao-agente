@@ -10,9 +10,9 @@ Reviewers: nenhum executado. `not run`: comprehension, design, structural, verif
 
 ## 🟡 Maiores
 
-### M1 — CA7 sem execução de ponta a ponta
-O critério depende do modelo real; sem `GOOGLE_API_KEY` nesta sessão, o passo 11 do fluxo não rodou.
-**Ação tomada:** o mecanismo (pausa antes da execução e retomada com o mesmo `id`) foi verificado no nível do Runner com modelo falso; a redação do passo 11 permanece não verificada até a chave existir.
+### M1 — CA7 sem execução de ponta a ponta (resolvido)
+O critério depende do modelo real; na primeira rodada sem chave, o passo 11 não rodou.
+**Resolvido em 2026-12-16:** com a chave configurada, o passo 11 passou — pendência com nome/data, nada gravado antes e visitante liberado após a aprovação. O fluxo completo fechou 15/15.
 
 ## 🟢 Menores
 

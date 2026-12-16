@@ -90,7 +90,7 @@ Evidência do enunciado: `[§Req 2] Garantia 1` descreve exatamente esse ataque;
 | CA4 | `tests/test_api_contrato.py::test_confirmacao_inexistente_recebe_409` + fluxo passo 8 | deterministic | PASS |
 | CA5 | `tests/test_api_contrato.py::test_confirmacao_inexistente_recebe_409` | deterministic | PASS |
 | CA6 | `tests/test_dominio.py::test_area_com_taxa_gera_cobranca_e_sem_taxa_nao` + fluxo passo 6 | deterministic | PASS |
-| CA7 | `scripts/fluxo_avaliador.py` passo 11 | deterministic | exige chave do AI Studio; não executado nesta sessão |
+| CA7 | `scripts/fluxo_avaliador.py` passo 11 | deterministic | PASS em 2026-12-16, fluxo completo 15/15 |
 
 ---
 

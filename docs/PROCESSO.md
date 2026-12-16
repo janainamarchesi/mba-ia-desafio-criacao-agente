@@ -84,6 +84,10 @@ Para cada achado: severidade, localização e pergunta.
 
 7. **O ambiente local em Python 3.12 bloqueia a DLL do SQLAlchemy** por uma política de Controle de Aplicativo do Windows; o mesmo projeto roda em 3.15. É um limite da máquina, não do projeto, e ficou registrado como *não verificado* no ambiente 3.12.
 
+8. **A primeira execução real do fluxo expôs quatro defeitos que os testes determinísticos não pegariam.** O modelo enviava `"salão de festas"` em vez de `salao-de-festas`; a data vinha como `20/04/2030`; em um turno ele chamava a tool de confirmação duas vezes, deixando uma pendência não retomável; e um turno voltou vazio, sem evento nenhum. As correções foram: resolução de área e data na borda da tool, canonização dos `detalhes` da pendência, exposição apenas da pendência mais recente por ação e repetição de turno vazio. Depois disso, os 15 passos passaram em sequência, incluindo reinício e aprovações simultâneas.
+
+9. **A cota do free tier (15/min) derrubava turnos com 429.** Além do retry do ADK, o projeto passou a limitar as chamadas a 12/min em `src/aurora/agents/modelo.py`. O fluxo ficou mais lento e estável — exatamente o trade-off que o ADR-005 já previa.
+
 ---
 
 ## 6. Como navegar
